@@ -204,7 +204,7 @@ fn build(
         ));
     }
 
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(ring_provider());
     let builder = RustlsConfig::builder_with_provider(provider.clone())
         .with_protocol_versions(&versions)
         .map_err(|e| Error::InvalidRequest(format!("TLS configuration: {e}")))?;
@@ -443,6 +443,14 @@ pub(crate) fn certificate_info(der: &[u8]) -> CertificateInfo {
         subject_alt_names,
         sha256_fingerprint,
     }
+}
+
+/// rustls' *ring* provider (ADR-011). rustls 0.23.48 deprecated its constructor because *ring* has
+/// no post-quantum key exchange; the provider is unchanged, and moving to aws-lc-rs is an open
+/// decision (docs/CHECKPOINT.md).
+#[allow(deprecated)]
+fn ring_provider() -> rustls::crypto::CryptoProvider {
+    rustls::crypto::ring::default_provider()
 }
 
 #[cfg(test)]

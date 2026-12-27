@@ -63,6 +63,7 @@ async fn start_tls_server() -> TlsServer {
 async fn start_tls_server_with(opts: ServerOptions) -> TlsServer {
     let (cert, key) = self_signed("SnapRequest Test", &["snap.test", "127.0.0.1"]);
 
+    #[allow(deprecated)] // ring has no post-quantum key exchange (ADR-011)
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let versions: &[&rustls::SupportedProtocolVersion] = if opts.tls12_only {
         &[&rustls::version::TLS12]

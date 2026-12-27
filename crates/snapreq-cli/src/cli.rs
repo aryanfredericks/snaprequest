@@ -95,6 +95,19 @@ pub(crate) enum Command {
     #[command(verbatim_doc_comment)]
     Sse(SseArgs),
 
+    /// Load test: send one request many times from concurrent workers and report latency
+    /// percentiles, throughput, status codes and errors.
+    ///
+    /// Without -n or --duration, 200 requests are sent. Variables are resolved once; every
+    /// request is the same. `[assert]` checks of a collection request run on every response.
+    ///
+    /// Examples:
+    ///   snapreq bench http://localhost:8080/health -n 1000 -C 50
+    ///   snapreq bench -c my-api users/list -e staging --duration 30 --rate 200
+    ///   snapreq bench POST http://localhost:8080/orders --json '{"sku":1}' -n 500 --format json
+    #[command(verbatim_doc_comment)]
+    Bench(BenchArgs),
+
     /// Start the self-hosted server (API and web UI).
     ///
     /// Examples:
@@ -512,6 +525,39 @@ pub(crate) struct SseArgs {
     /// Only print (and count) events of this type. Repeatable.
     #[arg(long = "event", value_name = "TYPE", help_heading = "Events")]
     pub event: Vec<String>,
+
+    #[command(flatten)]
+    pub request: SendArgs,
+}
+
+#[derive(Debug, Args)]
+pub(crate) struct BenchArgs {
+    /// Requests sent at the same time (workers).
+    #[arg(
+        short = 'C',
+        long,
+        value_name = "N",
+        default_value_t = 10,
+        help_heading = "Load"
+    )]
+    pub concurrency: usize,
+
+    /// Stop after this many requests (default 200 unless --duration is given).
+    #[arg(short = 'n', long, value_name = "N", help_heading = "Load")]
+    pub requests: Option<u64>,
+
+    /// Stop after this many seconds; requests still in flight are abandoned.
+    #[arg(long, value_name = "SECONDS", help_heading = "Load")]
+    pub duration: Option<f64>,
+
+    /// Send at most this many requests per second, across all workers.
+    #[arg(long, value_name = "PER_SECOND", help_heading = "Load")]
+    pub rate: Option<f64>,
+
+    /// With --rate, measure latency from when each request was due, not from when it was
+    /// sent, so a server falling behind shows in the percentiles.
+    #[arg(long, requires = "rate", help_heading = "Load")]
+    pub latency_correction: bool,
 
     #[command(flatten)]
     pub request: SendArgs,

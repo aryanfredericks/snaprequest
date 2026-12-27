@@ -1,6 +1,7 @@
 //! `snapreq`: fast, self-hosted HTTP API testing and debugging.
 
 mod assert_view;
+mod bench_cmd;
 mod cli;
 mod collection_cmd;
 #[cfg(test)]
@@ -80,6 +81,7 @@ async fn main() -> ExitCode {
         Command::Run(args) => run_cmd::run(&args).await,
         Command::Ws(args) => ws_cmd::run(&args).await,
         Command::Sse(args) => sse_cmd::run(&args).await,
+        Command::Bench(args) => bench_cmd::run(&args).await,
         Command::Introspect(args) => graphql_cmd::run(&args).await,
         Command::Grpc(args) => grpc_cmd::run(&args).await,
         Command::Serve(args) => serve(&args).await,
@@ -141,16 +143,22 @@ fn prompt_target(auth: &mut snapreq_core::model::Auth) -> Option<(&mut String, &
 
 /// The client: tokens cached in the user's cache directory, sign-in through the browser.
 pub(crate) fn client() -> Client {
+    client_with(|_| {})
+}
+
+/// [`client`] with changes to its configuration.
+pub(crate) fn client_with(change: impl FnOnce(&mut ClientConfig)) -> Client {
     let token_store: std::sync::Arc<dyn snapreq_core::auth::TokenStore> = match tokens::token_file()
     {
         Some(path) => std::sync::Arc::new(tokens::FileTokenStore::new(path)),
         None => std::sync::Arc::new(snapreq_core::auth::MemoryTokenStore::default()),
     };
-    let config = ClientConfig {
+    let mut config = ClientConfig {
         token_store,
         authorization_prompt: Some(std::sync::Arc::new(tokens::BrowserPrompt)),
         ..ClientConfig::default()
     };
+    change(&mut config);
     // Only extra root certificates can make this fail, and none are configured.
     Client::new(config).unwrap_or_default()
 }

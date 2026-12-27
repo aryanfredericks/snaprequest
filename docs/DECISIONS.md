@@ -494,3 +494,21 @@ workspace); the UI has a Call editor and a response pane with live messages. A m
 (`snapreq-grpc/examples/mock_grpc.rs`) serves tests and the end-to-end tests.
 **Consequences:** No code generation and no `protoc` dependency. Binary metadata (`-bin`), compression,
 Digest/AWS auth and assertions on gRPC responses are not supported yet; calls are not stored in history.
+
+## ADR-037: Load tests run in `snapreq-test` with per-worker HDR histograms
+**Status:** Accepted (2026-12-27)
+**Context:** PLAN P10.5: `snapreq bench` with concurrency, rate, duration and latency percentiles. The
+server or UI may offer load tests later, so the engine should not live in the CLI.
+**Decision:** `snapreq_test::bench::run(client, request, assertions, Options, Counters, stop)` spawns one
+task per worker. Workers take request numbers from a shared counter; with a rate, request *n* is due at
+`start + n / rate` (one global schedule, so the rate holds whatever the concurrency). Each worker records
+into its own `hdrhistogram` (µs, 1 µs–1 h, 3 significant digits; `default-features = false`) and maps of
+statuses, error messages (at most 20) and failed checks; they are merged at the end, so there is no lock on
+the hot path. Live progress comes from two atomic counters. When the duration runs out or `stop` finishes,
+requests in flight are abandoned (counted, not measured). `--latency-correction` measures from the due time
+instead of the send time. The request is built once (variables, dynamic values, pre-request scripts); the
+CLI raises `pool_max_idle_per_host` to the concurrency so every HTTP/1.1 worker keeps its connection, and
+hides secrets in error messages and failed checks.
+**Consequences:** Every request is identical: no per-request data rows or scripts. The engine records a
+full trace per request (the normal engine path), which costs some CPU at very high rates. No server or UI
+support yet.

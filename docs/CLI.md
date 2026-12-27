@@ -5,6 +5,7 @@ snapreq send [METHOD] URL [OPTIONS]
 snapreq send REQUEST_FILE.toml [-e ENV] [--var name=value] [OPTIONS]
 snapreq send -c COLLECTION_DIR REQUEST_KEY [-e ENV] [OPTIONS]
 snapreq run [COLLECTION | FOLDER | FLOW] [-e ENV] [--var name=value] [--data FILE | -n N]
+snapreq bench URL | REQUEST [-n N | --duration S] [-C N] [--rate R] [OPTIONS]
 snapreq serve [--bind IP:PORT] [--data-dir DIR]
 snapreq ls | new | secret | tokens …
 ```
@@ -438,6 +439,42 @@ snapreq sse http://localhost:8080/feed --last-event-id 42 --format json
 `--format json` prints one JSON object per event (`event`, `data`, `id`, `retry`, `at_ms`) and a final
 `{"end": "server" | "max_events" | "duration" | "interrupted", "status", "events"}`. A response that is not
 an event stream is printed with an error (exit code 4 for a status of 400 or more, else 5).
+
+## Load tests (`snapreq bench`)
+
+`snapreq bench` sends one request many times from concurrent workers and reports throughput, latency
+percentiles (min, mean, p50, p90, p95, p99, p99.9, max), a latency distribution, status codes, errors and
+how many connections were opened. It takes the options of `send` (collection requests, `-e`, auth, TLS,
+HTTP version). Variables, dynamic values and pre-request scripts are resolved once, so every request is
+the same; a request file's `[assert]` checks run on every response and failures are counted.
+
+```sh
+snapreq bench http://localhost:8080/health -n 1000 -C 50
+snapreq bench -c my-api users/list -e staging --duration 30 --rate 200
+snapreq bench POST http://localhost:8080/orders --json '{"sku":1}' -n 500 --format json
+```
+
+| Option | Meaning |
+|---|---|
+| `-C`, `--concurrency N` | Workers sending at the same time (default 10). |
+| `-n`, `--requests N` | Stop after N requests (default 200 unless `--duration` is given). |
+| `--duration SECONDS` | Stop after this long; requests still in flight are abandoned and reported. |
+| `--rate PER_SECOND` | Send at most this many requests per second, across all workers. |
+| `--latency-correction` | With `--rate`, measure each latency from when its request was due, not from when it was sent. A server that falls behind then shows in the percentiles instead of only slowing the rate (no "coordinated omission"). |
+
+Latency is the whole request as the client saw it (connection, TLS, sending, waiting, reading the body);
+`wait` is the time to the first response byte after sending. Latencies are kept in an HDR histogram
+(1 µs to 1 h, three significant digits). With HTTP/1.1 each worker keeps its own connection; with HTTP/2
+the workers share one. A progress line is shown on a terminal; Ctrl-C stops the test and prints what
+finished. `--export`, `--print`, `--output` and `-v` do not apply.
+
+`--format json` prints one document: `request`, `end` (`requests`, `duration` or `interrupted`),
+`concurrency`, `rate`, `duration_secs`, `responses`, `errors`, `abandoned`, `requests_per_sec`, `latency`
+and `wait` (`min_ms` … `p999_ms`, `max_ms`), `buckets` (`upper_ms`, `count`), `status_codes`, `error_kinds`,
+`assertion_failures`, `failed_checks`, `connections`, `bytes_sent` and `bytes_received`.
+
+Exit codes: 7 if any response failed a check, 5 if no request got a response, 4 with `--fail` if any
+request failed or got a status of 400 or more, otherwise 0.
 
 ## WebSockets (`snapreq ws`)
 

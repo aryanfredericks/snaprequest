@@ -4,12 +4,13 @@
 
 ## Current position
 - **Phase:** 10 Advanced protocols and features (Phases 0–9 complete)
-- **Current checkpoint:** P10.5 Load test mode (`snapreq bench`), not started. P10.1–P10.4 done; the maintainer asked to stop after gRPC (2026-11-06).
+- **Current checkpoint:** P10.6 Mock server, not started. P10.1–P10.5 done (P10.5 on 2026-12-27).
 
 ## Waiting on the maintainer
 | # | Item | Notes |
 |---|---|---|
 | 1 | Code of conduct contact | `CODE_OF_CONDUCT.md` points to GitHub private reporting; add a contact email if wanted. |
+| 2 | Post-quantum TLS | rustls 0.23.48 deprecated `ring::default_provider()` (ring has no post-quantum key exchange). We keep ring (ADR-011) with `#[allow(deprecated)]` in `tls.rs::ring_provider` and the test servers. Moving to aws-lc-rs brings PQ key exchange but needs a C toolchain (cmake/NASM on Windows): decide later. |
 
 ## Decisions (all accepted 2026-10-31, see DECISIONS.md)
 - Name **SnapRequest**, binary `snapreq`, crates `snapreq-*` (ADR-009)
@@ -25,9 +26,20 @@ Local directory: `/home/cruxi/Projects/snap-request` (renamed from `thunder-http
 - MSRV is 1.89 (ADR-019); `scripts/check.sh` checks it with the local 1.89 toolchain.
 
 ## Next steps
-1. P10.5 `snapreq bench` (concurrency, rate, duration, hdrhistogram percentiles), then P10.6 mock server, P10.7 (optional) Tauri (webkit2gtk is not installed on this machine). Wait for the maintainer before continuing.
+1. P10.6 mock server (needs a format decision: how responses are defined in a collection), then P10.7 (optional) Tauri (webkit2gtk is not installed on this machine).
 2. Possible follow-ups from docs/SECURITY-REVIEW.md "Accepted risks": key rotation for sealed secrets,
    an admin role (server-wide audit, recovering ownerless workspaces).
+
+## Bench notes (P10.5)
+- `snapreq_test::bench` (ADR-037): `run(client, request, assertions, Options, Arc<Counters>, stop)` → `Report`
+  (serde). Workers share a request counter; `--rate` is one global schedule (`start + n/rate`); per-worker
+  `hdrhistogram`s merged at the end; `--duration`/Ctrl-C abandon requests in flight. Distribution: 10 bars,
+  equal width up to p99, plus a tail bar when the max is far out.
+- CLI `snapreq bench` (`bench_cmd.rs`, flattened SendArgs, `-C/-n/--duration/--rate/--latency-correction`);
+  `main::client_with` raises `pool_max_idle_per_host` to the concurrency. Tests: `snapreq-test/tests/bench.rs`,
+  `snapreq-cli/tests/bench.rs`. Docs: CLI.md "Load tests".
+- Same session: `cargo update` (cargo-deny found new advisories and yanked crates), rquickjs 0.14 → 0.15
+  (RUSTSEC-2026-0709, QuickJS use-after-free), rustls 0.23.49 deprecation handled (see "Waiting" #2).
 
 ## gRPC notes (P10.4)
 - New crate `snapreq-grpc` (ADR-036): `connect` (`Channel`: hyper h2 `SendRequest` as tower service, metadata from
@@ -745,3 +757,4 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 - **2026-11-06 (30):** P10.2 done: SSE parser and streaming in core, CLI, server and UI. 466 Rust tests, 51 unit tests and 40 Playwright tests pass.
 - **2026-11-06 (31):** P10.3 done: GraphQL bodies, introspection in CLI and server, schema-aware editor in the UI. 472 Rust tests, 53 unit tests and 41 Playwright tests pass.
 - **2026-11-06 (32):** P10.4 done: gRPC in a new crate, core, CLI, server and UI. 479 Rust tests, 56 unit tests and 42 Playwright tests pass. Stopped after gRPC at the maintainer's request; P10.5–P10.7 remain.
+- **2026-12-27 (33):** P10.5 done: `snapreq bench` (concurrency, rate, duration, latency correction, HDR percentiles, checks on every response), ADR-037. Dependencies updated for new advisories (rquickjs 0.15). 496 Rust tests, 56 unit tests and 42 Playwright tests pass.

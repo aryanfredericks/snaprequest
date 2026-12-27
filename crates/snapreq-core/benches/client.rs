@@ -58,6 +58,7 @@ async fn tls_server() -> (SocketAddr, Certificate) {
     let params = rcgen::CertificateParams::new(vec!["127.0.0.1".to_owned()]).unwrap();
     let key = rcgen::KeyPair::generate().unwrap();
     let cert = params.self_signed(&key).unwrap();
+    #[allow(deprecated)] // ring has no post-quantum key exchange (ADR-011)
     let mut config = rustls::ServerConfig::builder_with_provider(Arc::new(
         rustls::crypto::ring::default_provider(),
     ))

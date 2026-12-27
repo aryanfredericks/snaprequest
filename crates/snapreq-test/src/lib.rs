@@ -1,6 +1,7 @@
 //! SnapRequest assertions, collection runner and reporters.
 
 pub mod assert;
+pub mod bench;
 pub mod capture;
 pub mod data;
 pub mod flow;

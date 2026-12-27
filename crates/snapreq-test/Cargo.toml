@@ -19,8 +19,9 @@ regex.workspace = true
 serde.workspace = true
 serde_json = { workspace = true, features = ["preserve_order"] }
 serde_json_path.workspace = true
+hdrhistogram.workspace = true
 thiserror.workspace = true
-tokio = { workspace = true, features = ["time", "rt"] }
+tokio = { workspace = true, features = ["time", "rt", "sync"] }
 url.workspace = true
 
 [dev-dependencies]
