@@ -13,7 +13,8 @@ use axum::response::{IntoResponse, Response};
 use crate::api::ApiError;
 
 #[derive(rust_embed::Embed)]
-#[folder = "../../web/dist/"]
+// `SNAPREQ_UI_DIR` comes from build.rs: the packaged `ui/` or the repository's `web/dist`.
+#[folder = "$SNAPREQ_UI_DIR"]
 #[allow_missing = true]
 struct Dist;
 

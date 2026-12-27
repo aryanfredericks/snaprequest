@@ -8,6 +8,9 @@ license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
+readme = "../../README.md"
+keywords = ["grpc", "reflection", "protobuf", "client", "testing"]
+categories = ["web-programming::http-client", "development-tools::testing"]
 
 [dependencies]
 snapreq-core.workspace = true

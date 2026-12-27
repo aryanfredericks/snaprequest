@@ -1,0 +1,26 @@
+{
+    "version": "@VERSION@",
+    "description": "Fast, self-hosted HTTP API testing and debugging: CLI, server and web UI",
+    "homepage": "https://github.com/aryanfredericks/snaprequest",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/aryanfredericks/snaprequest/releases/download/v@VERSION@/snapreq-x86_64-pc-windows-msvc.zip",
+            "hash": "@SHA256_x86_64-pc-windows-msvc@"
+        }
+    },
+    "bin": "snapreq.exe",
+    "checkver": {
+        "github": "https://github.com/aryanfredericks/snaprequest"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/aryanfredericks/snaprequest/releases/download/v$version/snapreq-x86_64-pc-windows-msvc.zip"
+            }
+        },
+        "hash": {
+            "url": "$url.sha256"
+        }
+    }
+}

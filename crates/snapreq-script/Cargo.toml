@@ -8,6 +8,9 @@ license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
+readme = "../../README.md"
+keywords = ["javascript", "sandbox", "quickjs", "scripting", "testing"]
+categories = ["development-tools::testing"]
 
 [dependencies]
 rquickjs.workspace = true

@@ -1,6 +1,6 @@
 # Command reference
 
-<!-- Generated from the CLI definition by a test in crates/snapreq-cli/src/main.rs: run `SNAPREQ_UPDATE_DOCS=1 cargo test -p snapreq-cli command_reference` after changing options. -->
+<!-- Generated from the CLI definition by a test in crates/snapreq-cli/src/main.rs: run `SNAPREQ_UPDATE_DOCS=1 cargo test -p snapreq command_reference` after changing options. -->
 
 The output of `--help` for every command. Exit codes and output formats are described in the
 [CLI guide](../CLI.md).

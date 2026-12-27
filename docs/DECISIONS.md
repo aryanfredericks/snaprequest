@@ -546,3 +546,23 @@ server's origin open in the system browser (`tauri-plugin-opener`); downloads go
 login (ADR-023). The app and a running `snapreq serve` share SQLite and the workspace. No auto-update, code
 signing or system tray yet. The nightly CI job checks the app on Ubuntu only.
 
+## ADR-040: Releases with cargo-dist, a `snapreq` crate and channel manifests from templates
+**Status:** Accepted (2026-12-27)
+**Context:** PLAN P11.2: installers, Homebrew, AUR, Scoop, Docker images and `cargo install`. Release
+binaries must embed the web UI; publishing to registries is outward-facing and needs the maintainer's
+accounts.
+**Decision:** The CLI package is renamed `snapreq` (directory unchanged), so `cargo install snapreq` and
+archives named `snapreq-<target>` work; libraries stay `snapreq-*` (ADR-009). cargo-dist
+(`dist-workspace.toml`, generated `release.yml`) builds Linux x86_64/aarch64 (glibc), macOS
+arm64/x86_64 and Windows x86_64 on native runners after building the web UI (`.github/build-setup.yml`),
+with shell and PowerShell installers and a Homebrew formula (published to a tap once it exists). The
+desktop installers follow from `desktop-release.yml` (tauri-action, triggered by the Release workflow's
+completion because GITHUB_TOKEN releases fire no events); the server image goes to GHCR (and Docker Hub
+with secrets) from `docker-publish.yml`. For crates.io the server crate embeds `ui/` when packaged:
+`build.rs` chooses that folder or `web/dist` (rust-embed `interpolate-folder-path`), and
+`scripts/publish-crates.sh` copies the built UI in (dry run by default). AUR and Scoop manifests are
+templates filled from a release's `sha256.sum` by `scripts/package-manifests.sh`. `docs/RELEASING.md`
+lists the steps and one-time setup.
+**Consequences:** No musl or Windows ARM binaries, no MSI for the CLI, no auto-updater. Publishing to
+crates.io, AUR, Scoop and the Homebrew tap stays a manual, deliberate step.
+

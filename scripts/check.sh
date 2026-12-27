@@ -38,6 +38,13 @@ if pkg-config --exists webkit2gtk-4.1 2>/dev/null; then
 else
   echo "skipping the desktop app (needs webkit2gtk 4.1: see docs/DESKTOP.md)"
 fi
+if command -v dist >/dev/null; then
+  step "release workflow is up to date (cargo-dist)"
+  dist generate --check >/dev/null 2>&1 \
+    || { echo "error: .github/workflows/release.yml is out of date: run \`dist generate\`" >&2; exit 1; }
+else
+  echo "skipping the release workflow check (install with: cargo install cargo-dist --locked)"
+fi
 if command -v cargo-deny >/dev/null; then
   step "cargo-deny"; cargo deny check
 else

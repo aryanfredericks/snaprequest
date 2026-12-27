@@ -8,6 +8,9 @@ license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
+readme = "../../README.md"
+keywords = ["http", "api", "testing", "collections", "toml"]
+categories = ["development-tools::testing", "config"]
 
 [dependencies]
 snapreq-core.workspace = true

@@ -59,7 +59,7 @@ When you change output on purpose, update and review them:
 
 ```sh
 cargo install cargo-insta --locked   # once
-cargo insta test -p snapreq-cli --review
+cargo insta test -p snapreq --review
 ```
 
 Snapshots render fixed sample data (`src/fixtures.rs`), so they never depend on ports, dates or timing.

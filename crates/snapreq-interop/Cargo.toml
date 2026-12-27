@@ -8,6 +8,9 @@ license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
+readme = "../../README.md"
+keywords = ["postman", "openapi", "har", "curl", "import"]
+categories = ["development-tools::testing", "parser-implementations"]
 
 [dependencies]
 snapreq-core.workspace = true

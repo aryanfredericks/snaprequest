@@ -21,3 +21,4 @@
 # Desktop app (separate Cargo workspace)
 /desktop/target
 /desktop/gen
+/crates/snapreq-server/ui

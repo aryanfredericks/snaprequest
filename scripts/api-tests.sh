@@ -11,7 +11,7 @@ export SNAPREQ_SECRET_PASSWORD="${SNAPREQ_SECRET_PASSWORD:-letmein}"
 export SNAPREQ_CACHE_DIR="${SNAPREQ_CACHE_DIR:-target/api-cache}"
 
 # Two builds: a target flag such as --example limits a build to that target.
-cargo build --quiet -p snapreq-cli
+cargo build --quiet -p snapreq
 cargo build --quiet -p snapreq-test --example mock_shop
 SNAPREQ=target/debug/snapreq
 for bin in "$SNAPREQ" target/debug/examples/mock_shop; do

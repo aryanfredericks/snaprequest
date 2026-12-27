@@ -38,9 +38,8 @@ jobs:
       checks: write          # for the JUnit check run
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      # Until release binaries exist, build snapreq from source:
-      - run: cargo install --locked --git https://github.com/aryanfredericks/snaprequest snapreq-cli
+      # The release binary (Linux, macOS; Windows: the PowerShell installer).
+      - run: curl -LsSf https://github.com/aryanfredericks/snaprequest/releases/latest/download/snapreq-installer.sh | sh
       - name: Run the collection and the checkout flow
         env:
           SNAPREQ_SECRET_PASSWORD: ${{ secrets.API_PASSWORD }}

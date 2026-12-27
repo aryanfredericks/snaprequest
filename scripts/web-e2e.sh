@@ -14,7 +14,7 @@ export SNAPREQ_SECRET_PASSWORD=letmein
 export SNAPREQ_CACHE_DIR="$DIR/cache"
 
 (cd web && npm run build >/dev/null)
-cargo build --quiet -p snapreq-cli
+cargo build --quiet -p snapreq
 cargo build --quiet -p snapreq-test --example mock_shop
 cargo build --quiet -p snapreq-grpc --example mock_grpc
 SNAPREQ=target/debug/snapreq

@@ -18,7 +18,7 @@ COPY --from=web /web/dist web/dist
 RUN rm -f rust-toolchain.toml
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
-    cargo build --release --locked -p snapreq-cli \
+    cargo build --release --locked -p snapreq \
     && cp target/release/snapreq /snapreq
 # The data volume belongs to the unprivileged user of the runtime image.
 RUN mkdir -p /data/workspace && chown -R 65532:65532 /data

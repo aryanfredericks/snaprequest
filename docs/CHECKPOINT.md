@@ -4,7 +4,7 @@
 
 ## Current position
 - **Phase:** 11 Release 1.0 (Phases 0–10 complete; the maintainer tested the desktop app with no revisions)
-- **Current checkpoint:** P11.2 Packaging, not started. P11.1 done (2026-12-27).
+- **Current checkpoint:** P11.3 Fuzzing, not started. P11.1 and P11.2 done (2026-12-27); nothing published yet.
 
 ## Waiting on the maintainer
 | # | Item | Notes |
@@ -26,10 +26,20 @@ Local directory: `/home/cruxi/Projects/snap-request` (renamed from `thunder-http
 - MSRV is 1.89 (ADR-019); `scripts/check.sh` checks it with the local 1.89 toolchain.
 
 ## Next steps
-1. P11.2 packaging (cargo-dist, Homebrew, AUR, Scoop, GHCR/Docker Hub, `cargo install`): prepare everything, but ask before
-   publishing anything (crates.io, registries, tags). Then P11.3 fuzzing, P11.4 benchmarks, P11.5 freeze, P11.6 release.
+1. P11.3 fuzzing, P11.4 benchmarks, P11.5 freeze, P11.6 release. Publishing (tag push, crates.io, AUR, Scoop, tap,
+   Pages) needs the maintainer's go-ahead and one-time setup (docs/RELEASING.md).
 2. Possible follow-ups from docs/SECURITY-REVIEW.md "Accepted risks": key rotation for sealed secrets,
    an admin role (server-wide audit, recovering ownerless workspaces).
+
+## Packaging notes (P11.2)
+- CLI package renamed `snapreq` (dir `crates/snapreq-cli`); `-p snapreq` everywhere. Crate metadata (readme,
+  keywords, categories) on all crates; names were free on crates.io (2026-12-27).
+- cargo-dist 0.34.0 installed: `dist-workspace.toml`, `.github/build-setup.yml` (steps need `name`), generated
+  `release.yml`, `[profile.dist]`. Local `dist build` for x86_64 Linux: 7.6 MiB archive, UI embedded.
+- `snapreq-server/build.rs` + `ui.rs` `#[folder = "$SNAPREQ_UI_DIR"]`; `scripts/publish-crates.sh` (dry run default);
+  `cargo package --workspace` verified all 8 crates.
+- `packaging/aur/PKGBUILD.in`, `packaging/scoop/snapreq.json.in`, `scripts/package-manifests.sh`; workflows
+  `docker-publish.yml`, `desktop-release.yml`; `docs/RELEASING.md`; install page rewritten for the channels.
 
 ## User guide notes (P11.1)
 - `book/` (mdBook 0.5.4 installed): `book.toml` builds to `target/book`; guide pages are `{{#include ../../docs/X.md}}`
@@ -790,3 +800,4 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 - **2026-12-27 (34):** P10.6 done: `[[examples]]` in request files, `snapreq mock`, Examples editor in the UI, ADR-038 (maintainer chose the format and CLI-only scope). 504 Rust tests, 59 unit tests and 43 Playwright tests pass. Stopped before the optional P10.7 (Tauri).
 - **2026-12-27 (35):** P10.7 done, which completes Phase 10: Tauri desktop app embedding the server (ADR-039), deb/rpm/AppImage built and smoke-tested (the window loads the UI and its API calls succeed). Waiting for the maintainer's test and revisions before Release 1.0.
 - **2026-12-27 (36):** Phase 11 started (maintainer tested the desktop app, no revisions). P11.1 done: mdBook user guide with installation, quick start, the guides and a generated command reference; README status updated.
+- **2026-12-27 (37):** P11.2 done: cargo-dist release workflow, `snapreq` crate name, crates.io packaging with the embedded UI, AUR/Scoop templates, GHCR and desktop release workflows, docs/RELEASING.md (ADR-040). Nothing published.

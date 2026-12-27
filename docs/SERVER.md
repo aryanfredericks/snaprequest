@@ -22,7 +22,8 @@ docker run -d -p 127.0.0.1:7878:7878 -v snapreq-data:/data snapreq
 scripts/docker-smoke.py http://127.0.0.1:7878     # optional check
 ```
 
-or `docker compose up -d` with the included `docker-compose.yml`. The image is distroless and runs as
+or `docker compose up -d` with the included `docker-compose.yml`. Released versions are published as
+`ghcr.io/aryanfredericks/snaprequest:<version>` (also `:1` for the latest 1.x), so building is optional. The image is distroless and runs as
 a non-root user; state and the workspace are in the `/data` volume. Inside the container the server
 listens on all interfaces with `SNAPREQ_ALLOW_REMOTE=1`, so cloud metadata endpoints are blocked by
 default and there is no login; publish the port on `127.0.0.1` unless the network is trusted. To require

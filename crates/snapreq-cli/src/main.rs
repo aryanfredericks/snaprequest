@@ -450,7 +450,7 @@ mod tests {
         cmd.build();
         let mut out = String::from(
             "# Command reference\n\n<!-- Generated from the CLI definition by a test in crates/snapreq-cli/src/main.rs: \
-             run `SNAPREQ_UPDATE_DOCS=1 cargo test -p snapreq-cli command_reference` after changing options. -->\n\n\
+             run `SNAPREQ_UPDATE_DOCS=1 cargo test -p snapreq command_reference` after changing options. -->\n\n\
              The output of `--help` for every command. Exit codes and output formats are described in the\n\
              [CLI guide](../CLI.md).\n\n",
         );
@@ -473,7 +473,7 @@ mod tests {
         assert!(
             current == text,
             "book/src/reference/commands.md is out of date: run \
-             `SNAPREQ_UPDATE_DOCS=1 cargo test -p snapreq-cli command_reference`"
+             `SNAPREQ_UPDATE_DOCS=1 cargo test -p snapreq command_reference`"
         );
     }
 }

@@ -1,0 +1,27 @@
+# Release builds and installers (cargo-dist, ADR-040). `dist plan` shows what a tag would build;
+# `dist generate` rewrites .github/workflows/release.yml after changes here.
+[workspace]
+members = ["cargo:."]
+
+[dist]
+cargo-dist-version = "0.34.0"
+ci = "github"
+installers = ["shell", "powershell", "homebrew"]
+targets = [
+  "aarch64-apple-darwin",
+  "x86_64-apple-darwin",
+  "aarch64-unknown-linux-gnu",
+  "x86_64-unknown-linux-gnu",
+  "x86_64-pc-windows-msvc",
+]
+install-path = "CARGO_HOME"
+install-updater = false
+# The Homebrew formula is attached to every release. To publish it to a tap, create the
+# `homebrew-tap` repository, add a HOMEBREW_TAP_TOKEN secret and add "homebrew" to publish-jobs.
+tap = "aryanfredericks/homebrew-tap"
+formula = "snapreq"
+publish-jobs = []
+allow-dirty = []
+# Builds the web UI before cargo, so the release binaries embed it.
+github-build-setup = "../build-setup.yml"
+pr-run-mode = "plan"

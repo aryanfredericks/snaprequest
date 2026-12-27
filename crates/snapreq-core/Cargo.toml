@@ -8,6 +8,9 @@ license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
+readme = "../../README.md"
+keywords = ["http", "client", "tracing", "tls", "debugging"]
+categories = ["web-programming::http-client", "network-programming"]
 
 [dependencies]
 base64.workspace = true

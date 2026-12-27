@@ -1,5 +1,5 @@
 [package]
-name = "snapreq-cli"
+name = "snapreq"
 description = "SnapRequest: fast, self-hosted HTTP API testing and debugging"
 version.workspace = true
 edition.workspace = true
@@ -8,6 +8,9 @@ license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
+readme = "../../README.md"
+keywords = ["http", "api", "testing", "cli", "debugging"]
+categories = ["command-line-utilities", "development-tools::testing", "web-programming::http-client"]
 
 [dependencies]
 snapreq-core.workspace = true

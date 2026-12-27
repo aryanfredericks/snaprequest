@@ -1,0 +1,10 @@
+# Steps run by the release workflow before building (dist-workspace.toml, github-build-setup).
+- name: Set up Node.js
+  uses: actions/setup-node@v4
+  with:
+    node-version: 24
+    cache: npm
+    cache-dependency-path: web/package-lock.json
+- name: Build the web UI (embedded into the binary)
+  run: npm --prefix web ci && npm --prefix web run build
+  shell: bash
