@@ -1,7 +1,7 @@
 # The web UI
 
-`snapreq serve` serves the web UI at `http://127.0.0.1:7878/` (see `docs/SERVER.md` for the server and
-`docs/CLI.md`, "Server", for its options). It works on the same collection files as the CLI, in the
+`snapreq serve` serves the web UI at `http://127.0.0.1:7878/` (see [the server guide](SERVER.md) for the server and
+[the CLI guide](CLI.md), "Server", for its options). It works on the same collection files as the CLI, in the
 server's workspace directory, so collections edited in the browser can be committed and run in CI.
 
 ## Requests
@@ -19,7 +19,7 @@ server's workspace directory, so collections edited in the browser can be commit
 - **Send** (`Ctrl+Enter`) sends what is in the editor, saved or not, with the selected environment.
   **Save** (`Ctrl+S`) writes the request file.
 - **Scripts** (collection requests) edits the request's pre-request and test JavaScript (`[script]`, see
-  docs/FORMAT.md); test results appear with the checks, and `console.log` output under *Script output*.
+  [the file format](FORMAT.md)); test results appear with the checks, and `console.log` output under *Script output*.
 - **Examples** (collection HTTP requests) edits `[[examples]]`, the responses `snapreq mock` serves: name,
   status, delay, headers, body and conditions; **+ From last response** saves the tab's latest response as one.
 - A **GraphQL** body has a query editor, variables (JSON) and an operation name; the request is sent with
@@ -100,7 +100,7 @@ and choose **Compare** to see the differences in body (JSON pretty-printed), hea
 
 ## Login and API tokens
 
-On a server with accounts (docs/SERVER.md, "Accounts") the UI opens with a login page. The account
+On a server with accounts ([the server guide](SERVER.md), "Accounts") the UI opens with a login page. The account
 button in the header (your user name) opens a dialog to create and revoke API tokens (the secret is
 shown once, with a Copy button), change your password and log out. When a session ends while the UI
 is open (it expired, or the password was changed elsewhere), the login comes back and the open tabs are

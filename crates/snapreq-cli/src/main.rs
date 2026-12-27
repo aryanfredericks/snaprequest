@@ -423,4 +423,57 @@ mod tests {
     fn cli_definition_is_valid() {
         Cli::command().debug_assert();
     }
+
+    /// The help of every command, as markdown (`book/src/reference/commands.md`).
+    fn command_reference() -> String {
+        fn walk(cmd: &mut clap::Command, path: &str, out: &mut String) {
+            let name = if path.is_empty() {
+                cmd.get_name().to_owned()
+            } else {
+                format!("{path} {}", cmd.get_name())
+            };
+            let help = cmd.render_long_help().to_string();
+            out.push_str(&format!(
+                "## `{name}`\n\n```text\n{}\n```\n\n",
+                help.trim_end()
+            ));
+            let mut subs: Vec<clap::Command> = cmd
+                .get_subcommands()
+                .filter(|s| s.get_name() != "help")
+                .cloned()
+                .collect();
+            for sub in &mut subs {
+                walk(sub, &name, out);
+            }
+        }
+        let mut cmd = Cli::command().term_width(100);
+        cmd.build();
+        let mut out = String::from(
+            "# Command reference\n\n<!-- Generated from the CLI definition by a test in crates/snapreq-cli/src/main.rs: \
+             run `SNAPREQ_UPDATE_DOCS=1 cargo test -p snapreq-cli command_reference` after changing options. -->\n\n\
+             The output of `--help` for every command. Exit codes and output formats are described in the\n\
+             [CLI guide](../CLI.md).\n\n",
+        );
+        walk(&mut cmd, "", &mut out);
+        out.trim_end().to_owned() + "\n"
+    }
+
+    #[test]
+    fn command_reference_is_up_to_date() {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../book/src/reference/commands.md"
+        );
+        let text = command_reference();
+        if std::env::var_os("SNAPREQ_UPDATE_DOCS").is_some() {
+            std::fs::write(path, &text).unwrap();
+            return;
+        }
+        let current = std::fs::read_to_string(path).unwrap_or_default();
+        assert!(
+            current == text,
+            "book/src/reference/commands.md is out of date: run \
+             `SNAPREQ_UPDATE_DOCS=1 cargo test -p snapreq-cli command_reference`"
+        );
+    }
 }

@@ -178,7 +178,7 @@ audience = "https://api.example.com"
 
 The authorization code grant always uses PKCE (S256) and a random `state`. Tokens are shared by every
 request with the same grant, token URL, client id, scope and user; how they are cached depends on the
-front end (the CLI keeps them in the user cache directory, see `docs/CLI.md`).
+front end (the CLI keeps them in the user cache directory, see [the CLI guide](CLI.md)).
 
 Auth is applied to every hop of a redirect chain on the same origin and dropped on a redirect to
 another origin. A header with the same name set in `[headers]` wins over `[auth]`. Credential values

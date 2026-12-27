@@ -82,7 +82,7 @@ whole script is kept as a comment, with a warning.
 
 Credentials in the file (passwords, tokens, API keys, cookies, client secrets) are never written into
 collection files: they become secret variables, and their values are stored in `.secrets/` (sealed when
-`SNAPREQ_SECRET_KEY` is set). What each format maps to is described in ADR-029 (`docs/DECISIONS.md`).
+`SNAPREQ_SECRET_KEY` is set). What each format maps to is described in ADR-029 ([design decisions](https://github.com/aryanfredericks/snaprequest/blob/main/docs/DECISIONS.md)).
 
 Secret values are looked up in `--var`, then `SNAPREQ_SECRET_<NAME>` environment variables, then
 `.secrets/<env>.toml` and `.secrets/shared.toml` (never committed; see FORMAT.md). They are hidden in
@@ -96,7 +96,7 @@ snapreq serve --bind 127.0.0.1:9000 --data-dir ./snapreq-data
 snapreq serve --bind 0.0.0.0:7878                    # accounts on: create users with `snapreq user add`
 ```
 
-Starts the self-hosted server (API and web UI, docs/SERVER.md). It prints
+Starts the self-hosted server (API and web UI, [the server guide](SERVER.md)). It prints
 `snapreq server listening on http://ADDR (data: DIR)` on stderr, logs one line per API request (`info`
 level; change with `--log-level` or `SNAPREQ_LOG`) and stops gracefully on Ctrl-C or SIGTERM.
 
@@ -123,7 +123,7 @@ max_mb = 512          # history and runs together; default 512; 0 = no limit
 ```
 
 The server sends requests on behalf of whoever calls it. On a non-loopback address it therefore turns
-accounts on (a login for the UI, a token for scripts; docs/SERVER.md, "Accounts"); serving such an
+accounts on (a login for the UI, a token for scripts; [the server guide](SERVER.md), "Accounts"); serving such an
 address without accounts needs `--allow-remote`, which says the network is trusted.
 
 ### Accounts (`snapreq user`)
@@ -136,14 +136,14 @@ snapreq user passwd ana                              # also logs ana out everywh
 snapreq user remove ana                              # with her tokens, history, runs and memberships
 ```
 
-`snapreq audit [-n 50]` prints the server's audit log (docs/SERVER.md, "Hardening").
+`snapreq audit [-n 50]` prints the server's audit log ([the server guide](SERVER.md), "Hardening").
 `snapreq backup FILE|- [--with-key]` and `snapreq restore FILE|- [--force]` back up and restore the
-server's data (docs/SERVER.md, "Backup and restore").
+server's data ([the server guide](SERVER.md), "Backup and restore").
 
 They work on the server's database (`--data-dir`, `--config` and the environment variables as for
 `snapreq serve`), also while the server runs. User names are case-insensitive; passwords need at least
 8 characters. The first account owns the `default` workspace; other users are added to workspaces in the
-UI or the API (docs/SERVER.md, "Workspaces"). A user who is the only owner of a shared workspace cannot
+UI or the API ([the server guide](SERVER.md), "Workspaces"). A user who is the only owner of a shared workspace cannot
 be removed until someone else is made an owner.
 
 Endpoints so far: `GET /healthz` → `{"status":"ok"}`, `GET /api/v1/version` →
@@ -164,7 +164,7 @@ key or a folder key.
 
 - **Collections and folders:** every request is sent in order through one run, so values captured by one
   request are available to the next; a failing request does not stop the run.
-- **Flows** (see `docs/FORMAT.md`, "Flows") stop at the first failing step.
+- **Flows** (see [the file format](FORMAT.md), "Flows") stop at the first failing step.
 - **Iterations:** `-n N` runs everything N times; `--data FILE` runs once per row of a CSV file (first row:
   variable names; RFC 4180 quoting) or a JSON file (array of objects). Every iteration starts without
   captured values. Data values rank below `--var` and step variables and above everything else; values of
@@ -227,7 +227,7 @@ failure, 6 a timeout, 7 a check or capture failed.
 
 ## Assertions
 
-A request file's `[assert]` checks (see `docs/FORMAT.md`) run after the response arrives. Results go to
+A request file's `[assert]` checks (see [the file format](FORMAT.md)) run after the response arrives. Results go to
 stderr, one line per check, then a summary; the exit code is 7 if any check failed. `--no-assert`
 skips them. Credential and secret values are hidden in the reported actual values.
 
@@ -240,7 +240,7 @@ With `-v`, the request file's `[capture]` values are listed (`captured user_id =
 assertions: 1 passed, 1 failed
 ```
 
-Scripts (`[script]` in collection, folder and request files, see `docs/FORMAT.md`) run with `send` and
+Scripts (`[script]` in collection, folder and request files, see [the file format](FORMAT.md)) run with `send` and
 `run`: pre-request scripts before the request is built, test scripts after the response. Their
 `snapreq.test(...)` results are listed with the checks (`✓ test token is set`) and count for the exit code;
 `console.log` lines go to stderr as `log: …` (in `snapreq run`, with `-v` or when the request failed).
@@ -479,7 +479,7 @@ request failed or got a status of 400 or more, otherwise 0.
 
 ## Mock server (`snapreq mock`)
 
-`snapreq mock` serves the `[[examples]]` of a collection's request files (see docs/FORMAT.md, "Examples"):
+`snapreq mock` serves the `[[examples]]` of a collection's request files (see [the file format](FORMAT.md), "Examples"):
 each request file with examples answers its method and URL path, with `{{name}}` path parts matching any
 text. It prints the routes, then one line per request on stderr. Every answer carries a
 `snapreq-example: KEY#NAME` header naming the example used.

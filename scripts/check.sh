@@ -26,6 +26,12 @@ if command -v npm >/dev/null; then
 else
   echo "skipping the web UI (needs Node.js 24 and npm)"
 fi
+if command -v mdbook >/dev/null; then
+  step "user guide (book/)"; mdbook build book 2>&1 | grep -v INFO || true
+  test -f target/book/index.html
+else
+  echo "skipping the user guide (install with: cargo install mdbook --locked)"
+fi
 if pkg-config --exists webkit2gtk-4.1 2>/dev/null; then
   step "desktop app (desktop/)"
   (cd desktop && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test)

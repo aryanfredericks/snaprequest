@@ -2,7 +2,7 @@
 
 The desktop app (`desktop/`, Tauri 2) shows the web UI in a native window. It starts the self-hosted server
 inside the app on a free loopback port (`127.0.0.1`, without login, like `snapreq serve` on localhost) and
-stops it when the app quits. Everything the web UI does works the same (see docs/WEB.md); ADR-039 explains
+stops it when the app quits. Everything the web UI does works the same (see [the web UI guide](WEB.md)); ADR-039 explains
 the design.
 
 - **Data:** the same data directory as `snapreq serve` (`~/.local/share/snapreq` on Linux,

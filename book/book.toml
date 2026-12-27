@@ -1,0 +1,20 @@
+[book]
+title = "SnapRequest"
+description = "Fast, open-source, self-hosted HTTP API testing and debugging"
+authors = ["Aryan Fredericks"]
+language = "en"
+src = "src"
+
+[build]
+build-dir = "../target/book"
+create-missing = false
+
+[output.html]
+git-repository-url = "https://github.com/aryanfredericks/snaprequest"
+edit-url-template = "https://github.com/aryanfredericks/snaprequest/edit/main/{path}"
+site-url = "/snaprequest/"
+default-theme = "light"
+preferred-dark-theme = "navy"
+
+[output.html.search]
+limit-results = 20

@@ -5,18 +5,20 @@
 SnapRequest is a single Rust binary that gives you:
 
 - **A CLI** for sending requests and running test collections in CI (see [docs/CI.md](docs/CI.md)).
-- **A self-hosted web UI** (`snapreq serve`) for building and debugging requests in the browser.
+- **A self-hosted web UI** (`snapreq serve`) for building and debugging requests in the browser, and a
+  desktop app with the same UI.
+- **WebSockets, Server-Sent Events, GraphQL, gRPC**, load tests (`snapreq bench`) and a mock server
+  (`snapreq mock`).
 - **Detailed traces** for every request: DNS, TCP connect, TLS handshake (version, cipher, certificates),
   time to first byte, download time, redirects and the raw bytes on the wire.
 - **Git-friendly collections**: plain TOML files, one per request.
 
 No cloud account. No telemetry.
 
-> **Status:** early development. The HTTP engine, the CLI, collections (environments, variables, secrets,
-> auth helpers, checks, flows, data-driven runs) and the self-hosted server with its web UI work; multi-user
-> accounts and hardening are next. See [`docs/CLI.md`](docs/CLI.md), [`docs/FORMAT.md`](docs/FORMAT.md),
-> [`docs/WEB.md`](docs/WEB.md) and [`docs/SERVER.md`](docs/SERVER.md). See [`docs/PLAN.md`](docs/PLAN.md)
-> for the roadmap and [`docs/CHECKPOINT.md`](docs/CHECKPOINT.md) for current progress.
+> **Status:** feature-complete for 1.0 and in release preparation. The user guide is in [`book/`](book/src/SUMMARY.md)
+> (built with `mdbook build book`): [installation](book/src/installation.md), [quick start](book/src/quick-start.md),
+> [CLI](docs/CLI.md), [file format](docs/FORMAT.md), [CI](docs/CI.md), [server](docs/SERVER.md),
+> [web UI](docs/WEB.md) and [desktop app](docs/DESKTOP.md). The roadmap is in [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Building from source
 
@@ -44,7 +46,8 @@ built with `cd desktop && cargo tauri build` (see [`docs/DESKTOP.md`](docs/DESKT
 | `crates/snapreq-cli` | The `snapreq` binary |
 | `web/` | The web UI (Svelte 5 + TypeScript), embedded into the server |
 | `desktop/` | The desktop app (Tauri 2): the web UI and an embedded server in a native window |
-| `docs/` | Plan, progress checkpoints and design decisions |
+| `book/` | The user guide (mdBook); its guides include the files in `docs/` |
+| `docs/` | Guides, plan, progress checkpoints and design decisions |
 
 ## Contributing
 

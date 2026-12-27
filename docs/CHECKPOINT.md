@@ -3,8 +3,8 @@
 > Read this first when resuming a session. Update it at the end of every session.
 
 ## Current position
-- **Phase:** 10 Advanced protocols and features: complete (Phases 0–10 done)
-- **Current checkpoint:** Waiting for the maintainer's test of the desktop app (P10.7, 2026-12-27) and their revisions before Phase 11 (Release 1.0).
+- **Phase:** 11 Release 1.0 (Phases 0–10 complete; the maintainer tested the desktop app with no revisions)
+- **Current checkpoint:** P11.2 Packaging, not started. P11.1 done (2026-12-27).
 
 ## Waiting on the maintainer
 | # | Item | Notes |
@@ -26,10 +26,19 @@ Local directory: `/home/cruxi/Projects/snap-request` (renamed from `thunder-http
 - MSRV is 1.89 (ADR-019); `scripts/check.sh` checks it with the local 1.89 toolchain.
 
 ## Next steps
-1. Apply the maintainer's revisions from testing the desktop app, then Phase 11 (Release 1.0).
-   Mock follow-ups: import Postman/OpenAPI examples into `[[examples]]`, reload on change.
+1. P11.2 packaging (cargo-dist, Homebrew, AUR, Scoop, GHCR/Docker Hub, `cargo install`): prepare everything, but ask before
+   publishing anything (crates.io, registries, tags). Then P11.3 fuzzing, P11.4 benchmarks, P11.5 freeze, P11.6 release.
 2. Possible follow-ups from docs/SECURITY-REVIEW.md "Accepted risks": key rotation for sealed secrets,
    an admin role (server-wide audit, recovering ownerless workspaces).
+
+## User guide notes (P11.1)
+- `book/` (mdBook 0.5.4 installed): `book.toml` builds to `target/book`; guide pages are `{{#include ../../docs/X.md}}`
+  with the same upper-case names (so links like `FORMAT.md` work on GitHub and in the book). New pages:
+  `introduction.md`, `installation.md`, `quick-start.md` (every command run and checked).
+- `book/src/reference/commands.md` is generated from clap (`command_reference_is_up_to_date` test in the CLI's
+  main.rs; update with `SNAPREQ_UPDATE_DOCS=1 cargo test -p snapreq-cli command_reference`).
+- Plain-text "docs/X.md" mentions in the guides became links. check.sh builds the book when mdbook is installed;
+  `.github/workflows/docs.yml` builds it, deploys to GitHub Pages only by hand (needs Pages enabled in the repo).
 
 ## Desktop notes (P10.7)
 - `desktop/` (ADR-039, docs/DESKTOP.md): own Cargo workspace (excluded from the root one), Tauri 2.13, Rust 1.92.
@@ -780,3 +789,4 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 - **2026-12-27 (33):** P10.5 done: `snapreq bench` (concurrency, rate, duration, latency correction, HDR percentiles, checks on every response), ADR-037. Dependencies updated for new advisories (rquickjs 0.15). 496 Rust tests, 56 unit tests and 42 Playwright tests pass.
 - **2026-12-27 (34):** P10.6 done: `[[examples]]` in request files, `snapreq mock`, Examples editor in the UI, ADR-038 (maintainer chose the format and CLI-only scope). 504 Rust tests, 59 unit tests and 43 Playwright tests pass. Stopped before the optional P10.7 (Tauri).
 - **2026-12-27 (35):** P10.7 done, which completes Phase 10: Tauri desktop app embedding the server (ADR-039), deb/rpm/AppImage built and smoke-tested (the window loads the UI and its API calls succeed). Waiting for the maintainer's test and revisions before Release 1.0.
+- **2026-12-27 (36):** Phase 11 started (maintainer tested the desktop app, no revisions). P11.1 done: mdBook user guide with installation, quick start, the guides and a generated command reference; README status updated.

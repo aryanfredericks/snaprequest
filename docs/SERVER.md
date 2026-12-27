@@ -2,13 +2,13 @@
 
 `snapreq serve` runs the self-hosted server: a JSON API (this document) and the web UI at `/`
 (built from `web/` and embedded into release binaries, ADR-021; every `GET` outside the API serves it).
-Configuration (bind address, data directory, workspace, retention) is described in `docs/CLI.md`,
+Configuration (bind address, data directory, workspace, retention) is described in [the CLI guide](CLI.md),
 "Server".
 
 - **Workspace:** the collections the API serves, one directory each (`<workspace>/<id>/snapreq.toml`).
   The directory name is the collection **id**. Files are the normal collection format, so they can be
   edited by hand, with the CLI, or kept in git.
-- **Storage:** history and run results in `<data dir>/snapreq.db`, redacted (see `docs/CLI.md`).
+- **Storage:** history and run results in `<data dir>/snapreq.db`, redacted (see [the CLI guide](CLI.md)).
 - **Workspaces:** collections are grouped in workspaces with roles (see [Workspaces](#workspaces),
   ADR-024). `default` is the workspace directory itself; other workspaces are its subdirectories.
 - **Security:** without accounts on loopback addresses, with local accounts otherwise (see
@@ -43,7 +43,7 @@ docker exec -it snapreq snapreq user add ana
   except `GET /healthz`, `/api/v1/version`, `/api/v1/openapi.json`, `/api/v1/auth/status` and
   `POST /api/v1/auth/login`; the web UI's files load without one and show a login page.
 
-Accounts are created on the server machine with `snapreq user add|list|passwd|remove` (docs/CLI.md).
+Accounts are created on the server machine with `snapreq user add|list|passwd|remove` ([the CLI guide](CLI.md)).
 Passwords are hashed with Argon2id. Each user has their own history, runs and resumable flow states;
 collections belong to [workspaces](#workspaces). The first account owns the `default` workspace.
 
@@ -232,7 +232,7 @@ A server reachable from the network without any policy logs a warning at start.
 `GET /api/v1/openapi.json` returns an OpenAPI 3.1 description of every endpoint below (except the
 WebSocket, which OpenAPI cannot describe). It is generated from the route handlers (`utoipa`), so it
 always matches the server. Request and response models of the core (requests, responses, collection
-files) are described as free-form objects; their fields are in `docs/FORMAT.md` and `docs/CLI.md`.
+files) are described as free-form objects; their fields are in [the file format](FORMAT.md) and [the CLI guide](CLI.md).
 
 ## Health
 
@@ -244,7 +244,7 @@ files) are described as free-form objects; their fields are in `docs/FORMAT.md` 
 ## Executing requests
 
 `POST /api/v1/requests/execute` with either a complete request (the core JSON model, as in
-`snapreq send --format json` / `docs/FORMAT.md`):
+`snapreq send --format json` / [the file format](FORMAT.md)):
 
 ```json
 { "request": { "method": "GET", "url": "https://api.example.com/users", "headers": [{ "name": "Accept", "value": "application/json" }] } }
@@ -316,7 +316,7 @@ A summary is `{ "id", "created_at" (Unix ms), "method", "url", "status", "durati
 `target` is a flow or folder key (absent: every request); `data` (one iteration per row) and
 `iterations` exclude each other. `"capture_wire": true` records the raw bytes of every exchange in
 the stored report; `"insecure": true` skips TLS verification and `"timeout_ms"` limits each request
-(`0`: no limit), like `snapreq run -k` and `-t`. The response is the run document of `snapreq run --format json` (`docs/CLI.md`)
+(`0`: no limit), like `snapreq run -k` and `-t`. The response is the run document of `snapreq run --format json` ([the CLI guide](CLI.md))
 plus `"id"` and `"collection"`.
 
 Flows can also run by steps (single iteration): `"from_step"` and `"to_step"` (1-based, inclusive)
@@ -354,7 +354,7 @@ is a 400; a state that is no longer available is a 409.
 
 Tree items are `{ "type": "request", "key", "name", "method" }` or
 `{ "type": "folder", "key", "name", "items": [...] }`. File JSON uses the same keys as the TOML files
-(`docs/FORMAT.md`), e.g. `{ "name": "Create user", "method": "POST", "url": "{{base}}/users",
+([the file format](FORMAT.md)), e.g. `{ "name": "Create user", "method": "POST", "url": "{{base}}/users",
 "headers": { "X-Team": "shop" }, "assert": { "status": 201 } }`.
 
 ## gRPC
