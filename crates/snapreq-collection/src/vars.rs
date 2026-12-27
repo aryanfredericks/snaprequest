@@ -369,6 +369,14 @@ impl Scopes {
     }
 
     /// Adds or replaces a runtime variable (highest precedence).
+    /// Scopes with only runtime variables.
+    #[cfg(test)]
+    pub(crate) fn runtime_only() -> Self {
+        Self {
+            layers: vec![(Scope::Runtime, Variables::default())],
+        }
+    }
+
     pub fn set_runtime(&mut self, name: impl Into<String>, value: impl Into<String>) {
         if let Some((_, vars)) = self.layers.iter_mut().find(|(s, _)| *s == Scope::Runtime) {
             vars.set(name, value);

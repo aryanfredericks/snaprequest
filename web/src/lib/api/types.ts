@@ -291,6 +291,21 @@ export interface RequestFile {
   script?: ScriptSpec;
   websocket?: WebSocketSpec;
   grpc?: GrpcSpec;
+  examples?: ExampleSpec[];
+}
+
+/** `[[examples]]`: a response `snapreq mock` can answer with (ADR-038). */
+export interface ExampleSpec {
+  name: string;
+  description?: string;
+  /** Default 200. */
+  status?: number;
+  headers?: KvTable;
+  body?: string;
+  body_file?: string;
+  delay_ms?: number;
+  /** Conditions: `{{name}}` path parts, query parameters and headers that must have these values. */
+  match?: { path?: KvTable; query?: KvTable; headers?: KvTable };
 }
 
 /** `[grpc]`: makes a request a gRPC call (ADR-036). */

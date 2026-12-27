@@ -10,6 +10,7 @@ pub mod flow;
 pub mod interp;
 pub mod kv;
 pub mod load;
+pub mod mock;
 pub mod save;
 pub mod sealed;
 pub mod secrets;
@@ -23,8 +24,9 @@ pub use build::{
 pub use capture::{CaptureSource, CaptureSpec, Captures};
 pub use error::{Error, Result, Warning};
 pub use files::{
-    AuthSpec, BodySpec, CollectionFile, FORMAT_VERSION, FolderFile, GrpcSpec, OAuth2Spec, PartSpec,
-    RequestFile, RequestKind, ScriptSpec, Settings, WebSocketSpec, WsMessageKind, WsMessageSpec,
+    AuthSpec, BodySpec, CollectionFile, ExampleMatch, ExampleSpec, FORMAT_VERSION, FolderFile,
+    GrpcSpec, OAuth2Spec, PartSpec, RequestFile, RequestKind, ScriptSpec, Settings, WebSocketSpec,
+    WsMessageKind, WsMessageSpec,
 };
 pub use flow::{FLOW_SUFFIX, FlowFile, RetrySpec, StepSpec};
 pub use kv::KeyValues;

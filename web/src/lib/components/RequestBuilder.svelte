@@ -14,13 +14,14 @@
   import WsMessagesEditor from "./WsMessagesEditor.svelte";
   import { isGrpc, isWebSocket } from "../model/draft";
   import GrpcCallEditor from "./GrpcCallEditor.svelte";
+  import ExamplesEditor from "./ExamplesEditor.svelte";
 
   interface Props {
     tab: RequestTab;
   }
   let { tab }: Props = $props();
 
-  type Section = "call" | "params" | "headers" | "body" | "messages" | "auth" | "checks" | "scripts" | "settings";
+  type Section = "call" | "params" | "headers" | "body" | "messages" | "auth" | "checks" | "scripts" | "examples" | "settings";
   let section = $state<Section>("params");
   let saving = $state(false);
   let exporter: ExportDialog | undefined = $state();
@@ -45,6 +46,7 @@
     { id: "auth" as const, label: "Auth", badge: d.auth.type === "inherit" || d.auth.type === "none" ? "" : d.auth.type },
     ...(inCollection && !websocket && !grpcMode ? [{ id: "checks" as const, label: "Checks & vars", badge: checks }] : []),
     ...(inCollection ? [{ id: "scripts" as const, label: "Scripts", badge: scripts }] : []),
+    ...(inCollection && !websocket && !grpcMode ? [{ id: "examples" as const, label: "Examples", badge: d.rest.examples?.length ?? "" }] : []),
     { id: "settings" as const, label: "Settings", badge: Object.keys(d.settings).length },
   ]);
   function setScript(key: "pre_request" | "test", code: string) {
@@ -154,6 +156,8 @@
           {/each}
           <p class="muted small">Scripts run in a sandbox without file or network access, with time and memory limits. Collection and folder scripts run first (see docs/FORMAT.md).</p>
         </div>
+      {:else if current === "examples"}
+        <ExamplesEditor examples={d.rest.examples} response={tab.result?.response ?? null} onchange={(v) => (d.rest.examples = v)} />
       {:else if current === "settings"}
         <SettingsEditor settings={d.settings} {inCollection} bind:resolve={d.resolve} />
       {/if}

@@ -14,6 +14,7 @@ const file: RequestFile = {
   settings: { timeout_ms: 500, follow_redirects: false },
   capture: { id: "$.id" },
   assert: { status: 201 },
+  examples: [{ name: "created", status: 201, body: '{ "id": 1 }', match: { headers: { "X-Role": "admin" } } }],
 };
 
 describe("draft ⇄ request file", () => {

@@ -6,6 +6,7 @@ snapreq send REQUEST_FILE.toml [-e ENV] [--var name=value] [OPTIONS]
 snapreq send -c COLLECTION_DIR REQUEST_KEY [-e ENV] [OPTIONS]
 snapreq run [COLLECTION | FOLDER | FLOW] [-e ENV] [--var name=value] [--data FILE | -n N]
 snapreq bench URL | REQUEST [-n N | --duration S] [-C N] [--rate R] [OPTIONS]
+snapreq mock [COLLECTION] [-e ENV] [--bind IP:PORT] [--cors]
 snapreq serve [--bind IP:PORT] [--data-dir DIR]
 snapreq ls | new | secret | tokens …
 ```
@@ -475,6 +476,33 @@ and `wait` (`min_ms` … `p999_ms`, `max_ms`), `buckets` (`upper_ms`, `count`), 
 
 Exit codes: 7 if any response failed a check, 5 if no request got a response, 4 with `--fail` if any
 request failed or got a status of 400 or more, otherwise 0.
+
+## Mock server (`snapreq mock`)
+
+`snapreq mock` serves the `[[examples]]` of a collection's request files (see docs/FORMAT.md, "Examples"):
+each request file with examples answers its method and URL path, with `{{name}}` path parts matching any
+text. It prints the routes, then one line per request on stderr. Every answer carries a
+`snapreq-example: KEY#NAME` header naming the example used.
+
+```sh
+snapreq mock my-api                          # http://127.0.0.1:8080
+snapreq mock my-api -e staging --bind 127.0.0.1:9000 --cors
+curl -H 'Prefer: example=not-found' http://127.0.0.1:8080/api/users/7
+curl -H 'Prefer: code=500' http://127.0.0.1:8080/api/users/7
+```
+
+| Option | Meaning |
+|---|---|
+| `COLLECTION` | The collection directory (default: the one containing the current directory). |
+| `-e`, `--env ENV` | Resolve the base URL with this environment (it decides the path prefix). |
+| `--bind IP:PORT` | Address to listen on (default `127.0.0.1:8080`; port `0` picks a free one). |
+| `--cors` | Answer CORS preflights and add `Access-Control-Allow-Origin: *`, for browser apps on other origins. |
+| `-q`, `--quiet` | No line per request. |
+
+A path no request serves gets 404 with a JSON `error`; a known path with another method gets 405 with
+`Allow`; a request no example fits (or a `Prefer` naming a missing one) gets 404 listing the examples. HEAD
+is answered by GET routes without a body. The collection is read at start: restart after editing it. The
+server speaks HTTP/1.1 and HTTP/2 (prior knowledge) without TLS. Ctrl-C stops it.
 
 ## WebSockets (`snapreq ws`)
 

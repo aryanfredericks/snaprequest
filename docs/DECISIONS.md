@@ -512,3 +512,21 @@ hides secrets in error messages and failed checks.
 **Consequences:** Every request is identical: no per-request data rows or scripts. The engine records a
 full trace per request (the normal engine path), which costs some CPU at very high rates. No server or UI
 support yet.
+
+## ADR-038: Mocks serve `[[examples]]` saved in request files
+**Status:** Accepted (2026-12-27; the maintainer chose examples in request files and a CLI-only mock)
+**Context:** PLAN P10.6: a mock server serving responses defined in a collection. Responses could live in
+the request files, in separate mock files, or come from recorded history.
+**Decision:** Request files get `[[examples]]` (name, status, headers, `body` or `body_file`, `delay_ms`,
+`[examples.match]` with `path`/`query`/`headers` conditions). `snapreq_collection::mock` (pure, no network)
+builds routes: method plus the URL's path, where a leading placeholder is resolved with the collection's
+variables (keeping a base URL's path prefix) and `{{name}}` path parts match one segment. The most literal
+route wins; HEAD falls back to GET; a known path with another method is 405. Examples are chosen by
+`Prefer: example=NAME` / `Prefer: code=NNN` (as Prism does), then by conditions, then the first without
+conditions. `snapreq mock` (hyper, HTTP/1.1 and h2c) serves them, logs each request, names the example in
+a `snapreq-example` header, and adds CORS with `--cors`. The UI edits examples and saves the latest
+response as one.
+**Consequences:** Bodies are static: no templating, placeholders or request echo. The collection is read
+once at start. Importers do not fill examples yet (Postman and OpenAPI examples could map to them). The
+self-hosted server does not run mocks.
+

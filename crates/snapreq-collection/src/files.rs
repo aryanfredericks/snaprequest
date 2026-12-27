@@ -120,6 +120,66 @@ pub struct RequestFile {
     /// Makes this a gRPC call (also implied by a `grpc://` or `grpcs://` URL).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub grpc: Option<Box<GrpcSpec>>,
+    /// Example responses (`[[examples]]`), served by `snapreq mock` (PLAN P10.6, ADR-038).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub examples: Vec<ExampleSpec>,
+}
+
+/// One `[[examples]]` entry: a response `snapreq mock` can answer the request with.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExampleSpec {
+    /// Unique within the request file; clients pick an example with `Prefer: example=NAME`.
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    /// Default 200.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<u16>,
+    #[serde(default, skip_serializing_if = "KeyValues::is_empty")]
+    pub headers: KeyValues,
+    /// The body as written (placeholders are not resolved).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub body: Option<String>,
+    /// Or the body read from a file, relative to the request file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub body_file: Option<PathBuf>,
+    /// Wait this long before answering.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delay_ms: Option<u64>,
+    /// Only answer requests that match (`[examples.match]`).
+    #[serde(
+        default,
+        rename = "match",
+        skip_serializing_if = "ExampleMatch::is_empty"
+    )]
+    pub matches: ExampleMatch,
+}
+
+impl ExampleSpec {
+    /// The status, 200 when not set.
+    pub fn status(&self) -> u16 {
+        self.status.unwrap_or(200)
+    }
+}
+
+/// Conditions for an example: every listed query parameter and header must have this value
+/// (header names ignore case). `{{name}}` path parts are matched by `path`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExampleMatch {
+    #[serde(default, skip_serializing_if = "KeyValues::is_empty")]
+    pub path: KeyValues,
+    #[serde(default, skip_serializing_if = "KeyValues::is_empty")]
+    pub query: KeyValues,
+    #[serde(default, skip_serializing_if = "KeyValues::is_empty")]
+    pub headers: KeyValues,
+}
+
+impl ExampleMatch {
+    pub fn is_empty(&self) -> bool {
+        self.path.is_empty() && self.query.is_empty() && self.headers.is_empty()
+    }
 }
 
 /// A `[grpc]` table (PLAN P10.4, ADR-036).
@@ -216,6 +276,7 @@ impl RequestFile {
             script: ScriptSpec::default(),
             websocket: None,
             grpc: None,
+            examples: Vec::new(),
         }
     }
 
@@ -320,9 +381,52 @@ impl RequestFile {
                 }
             }
         }
+        self.validate_examples()?;
         self.capture.validate()?;
         self.script.validate()?;
         self.settings.validate()
+    }
+
+    fn validate_examples(&self) -> Result<(), String> {
+        if self.examples.is_empty() {
+            return Ok(());
+        }
+        if self.kind() != RequestKind::Http {
+            return Err("only HTTP requests have `[[examples]]`".into());
+        }
+        let mut names = std::collections::HashSet::new();
+        for e in &self.examples {
+            if e.name.trim().is_empty() {
+                return Err("examples: every example needs a `name`".into());
+            }
+            if !names.insert(e.name.as_str()) {
+                return Err(format!("examples: two examples are named `{}`", e.name));
+            }
+            if !(100..=599).contains(&e.status()) {
+                return Err(format!(
+                    "examples: `{}` has status {}; use 100 to 599",
+                    e.name,
+                    e.status()
+                ));
+            }
+            if e.body.is_some() && e.body_file.is_some() {
+                return Err(format!(
+                    "examples: `{}` sets both `body` and `body_file`",
+                    e.name
+                ));
+            }
+            for h in &e.headers.0 {
+                if http::HeaderName::from_bytes(h.name.as_bytes()).is_err()
+                    || http::HeaderValue::from_str(&h.value).is_err()
+                {
+                    return Err(format!(
+                        "examples: `{}` has an invalid header `{}`",
+                        e.name, h.name
+                    ));
+                }
+            }
+        }
+        Ok(())
     }
 }
 

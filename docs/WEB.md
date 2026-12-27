@@ -20,6 +20,8 @@ server's workspace directory, so collections edited in the browser can be commit
   **Save** (`Ctrl+S`) writes the request file.
 - **Scripts** (collection requests) edits the request's pre-request and test JavaScript (`[script]`, see
   docs/FORMAT.md); test results appear with the checks, and `console.log` output under *Script output*.
+- **Examples** (collection HTTP requests) edits `[[examples]]`, the responses `snapreq mock` serves: name,
+  status, delay, headers, body and conditions; **+ From last response** saves the tab's latest response as one.
 - A **GraphQL** body has a query editor, variables (JSON) and an operation name; the request is sent with
   POST. *Fetch schema* introspects the endpoint (with the request's auth): the editor then completes
   fields and arguments and marks mistakes, and *Browse schema* lists the types and fields (searchable,

@@ -354,6 +354,42 @@ message = '{"id": "{{order_id}}"}'      # proto3 JSON; or `messages = [...]` for
 
 Placeholders work in the method, paths and messages. `snapreq run` and flows leave gRPC requests out.
 
+### Examples
+
+`[[examples]]` saves responses a request can get (ADR-038). `snapreq mock` serves them: each HTTP request file
+with examples becomes a route for its method and URL path. A placeholder at the start of the URL (`{{base}}`)
+is resolved with the collection's variables (and `-e ENV`), so a base URL's path prefix is kept;
+`{{name}}` placeholders in the path match any text within one path segment; the URL's query is ignored.
+
+```toml
+url = "{{base}}/users/{{id}}"
+
+[[examples]]
+name = "ok"                         # unique in the file
+body = '{"id": 1, "name": "Ada"}'   # sent as written; placeholders are not resolved
+
+[[examples]]
+name = "admin"
+body_file = "admin.json"            # instead of `body`; relative to this file
+[examples.match]                    # every condition must hold
+path = { id = "7" }                 # the text matched by `{{id}}`
+query = { expand = "true" }
+headers = { "X-Tenant" = "acme" }   # header names ignore case
+
+[[examples]]
+name = "not-found"
+status = 404                        # default 200
+delay_ms = 250                      # wait before answering
+[examples.headers]
+Content-Type = "application/problem+json"
+```
+
+Without a `Content-Type` header, a body that parses as JSON is sent as `application/json`, a body file by
+its extension, anything else as `text/plain`. Which example answers: the one named by the request's
+`Prefer: example=NAME` header, else the first with `Prefer: code=NNN`'s status, else the first whose
+`[examples.match]` holds, else the first without conditions. WebSocket and gRPC requests have no examples.
+`snapreq run` and `snapreq send` ignore them.
+
 ## `folder.toml`
 
 Optional. Same keys as `snapreq.toml` except `format`: `name`, `description`, `order`, `[vars]`,

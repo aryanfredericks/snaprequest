@@ -154,7 +154,7 @@ export interface Draft {
   /** Requests outside a collection: `host:port:addr[,addr]` lines (curl's `--resolve`). */
   resolve: string;
   /** File keys the builder does not edit. */
-  rest: Pick<RequestFile, "vars" | "capture" | "assert" | "script" | "websocket" | "grpc">;
+  rest: Pick<RequestFile, "vars" | "capture" | "assert" | "script" | "websocket" | "grpc" | "examples">;
 }
 
 export const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"] as const;
@@ -354,7 +354,7 @@ export function draftFromFile(file: RequestFile): Draft {
     auth: authFromSpec(file.auth),
     settings: { ...(file.settings ?? {}) },
     resolve: "",
-    rest: clean({ vars: file.vars, capture: file.capture, assert: file.assert, script: file.script, websocket: file.websocket, grpc: file.grpc }),
+    rest: clean({ vars: file.vars, capture: file.capture, assert: file.assert, script: file.script, websocket: file.websocket, grpc: file.grpc, examples: file.examples }),
   };
 }
 
@@ -377,6 +377,7 @@ export function draftToFile(d: Draft): RequestFile {
     script: scriptOf(d.rest.script),
     websocket: d.rest.websocket,
     grpc: d.rest.grpc,
+    examples: d.rest.examples?.length ? d.rest.examples : undefined,
   });
 }
 

@@ -108,6 +108,20 @@ pub(crate) enum Command {
     #[command(verbatim_doc_comment)]
     Bench(BenchArgs),
 
+    /// Serve the `[[examples]]` of a collection's request files as a mock API.
+    ///
+    /// Each request file with examples becomes a route: its method and URL path (a leading
+    /// `{{base}}` is resolved, `{{name}}` path parts match anything). Clients pick an example
+    /// with `Prefer: example=NAME` or `Prefer: code=404`; otherwise `[examples.match]`
+    /// conditions decide, then the first example without conditions.
+    ///
+    /// Examples:
+    ///   snapreq mock my-api                          # http://127.0.0.1:8080
+    ///   snapreq mock my-api -e staging --bind 127.0.0.1:9000 --cors
+    ///   curl -H 'Prefer: example=not-found' http://127.0.0.1:8080/api/users/7
+    #[command(verbatim_doc_comment)]
+    Mock(MockArgs),
+
     /// Start the self-hosted server (API and web UI).
     ///
     /// Examples:
@@ -355,6 +369,30 @@ pub(crate) enum ReportFormat {
     Html,
     Json,
     Har,
+}
+
+#[derive(Debug, Args)]
+pub(crate) struct MockArgs {
+    /// The collection directory (default: the collection containing the current directory).
+    #[arg(value_name = "COLLECTION")]
+    pub dir: Option<PathBuf>,
+
+    /// Environment whose variables resolve the base URL (and so the path prefix).
+    #[arg(short = 'e', long = "env", value_name = "ENV")]
+    pub env: Option<String>,
+
+    /// Address to listen on.
+    #[arg(long, value_name = "IP:PORT", default_value = "127.0.0.1:8080")]
+    pub bind: String,
+
+    /// Allow browsers on any origin: answer CORS preflights and add
+    /// `Access-Control-Allow-Origin: *` to every response.
+    #[arg(long)]
+    pub cors: bool,
+
+    /// Do not print a line for every request.
+    #[arg(short = 'q', long)]
+    pub quiet: bool,
 }
 
 #[derive(Debug, Args)]

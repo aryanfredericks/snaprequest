@@ -4,7 +4,7 @@
 
 ## Current position
 - **Phase:** 10 Advanced protocols and features (Phases 0–9 complete)
-- **Current checkpoint:** P10.6 Mock server, not started. P10.1–P10.5 done (P10.5 on 2026-12-27).
+- **Current checkpoint:** P10.7 (optional) Tauri desktop wrapper, not started. P10.1–P10.6 done (P10.5 and P10.6 on 2026-12-27).
 
 ## Waiting on the maintainer
 | # | Item | Notes |
@@ -26,9 +26,19 @@ Local directory: `/home/cruxi/Projects/snap-request` (renamed from `thunder-http
 - MSRV is 1.89 (ADR-019); `scripts/check.sh` checks it with the local 1.89 toolchain.
 
 ## Next steps
-1. P10.6 mock server (needs a format decision: how responses are defined in a collection), then P10.7 (optional) Tauri (webkit2gtk is not installed on this machine).
+1. P10.7 is optional and needs webkit2gtk (not installed here): ask the maintainer whether to do it or go to Phase 11.
+   Mock follow-ups: import Postman/OpenAPI examples into `[[examples]]`, reload on change.
 2. Possible follow-ups from docs/SECURITY-REVIEW.md "Accepted risks": key rotation for sealed secrets,
    an admin role (server-wide audit, recovering ownerless workspaces).
+
+## Mock notes (P10.6)
+- Maintainer chose (2026-12-27): `[[examples]]` in request files, CLI-only mock (ADR-038).
+- Format: `ExampleSpec`/`ExampleMatch` in `files.rs` (`validate_examples`). `snapreq_collection::mock`: `Mock::build`
+  (routes, warnings), `Mock::answer(&Incoming)` → `Answer` (Example / NoRoute / MethodNotAllowed / NoExample).
+- CLI `snapreq mock` (`mock_cmd.rs`, hyper-util auto server, `--cors`, `-q`, `snapreq-example` header).
+  `examples/shop/orders/list.toml` has two examples.
+- UI: `ExamplesEditor.svelte` (Examples tab, "+ From last response"), `model/examples.ts`; `draft.rest` now
+  carries `examples` (it did not pass unknown keys through: saving would have dropped them).
 
 ## Bench notes (P10.5)
 - `snapreq_test::bench` (ADR-037): `run(client, request, assertions, Options, Arc<Counters>, stop)` → `Report`
@@ -758,3 +768,4 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 - **2026-11-06 (31):** P10.3 done: GraphQL bodies, introspection in CLI and server, schema-aware editor in the UI. 472 Rust tests, 53 unit tests and 41 Playwright tests pass.
 - **2026-11-06 (32):** P10.4 done: gRPC in a new crate, core, CLI, server and UI. 479 Rust tests, 56 unit tests and 42 Playwright tests pass. Stopped after gRPC at the maintainer's request; P10.5–P10.7 remain.
 - **2026-12-27 (33):** P10.5 done: `snapreq bench` (concurrency, rate, duration, latency correction, HDR percentiles, checks on every response), ADR-037. Dependencies updated for new advisories (rquickjs 0.15). 496 Rust tests, 56 unit tests and 42 Playwright tests pass.
+- **2026-12-27 (34):** P10.6 done: `[[examples]]` in request files, `snapreq mock`, Examples editor in the UI, ADR-038 (maintainer chose the format and CLI-only scope). 504 Rust tests, 59 unit tests and 43 Playwright tests pass. Stopped before the optional P10.7 (Tauri).

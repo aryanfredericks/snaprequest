@@ -18,6 +18,11 @@ snapreq-interop.workspace = true
 snapreq-script.workspace = true
 snapreq-grpc.workspace = true
 futures-util.workspace = true
+# The mock server (`snapreq mock`).
+bytes.workspace = true
+http-body-util.workspace = true
+hyper = { workspace = true, features = ["server", "http1", "http2"] }
+hyper-util = { workspace = true, features = ["server", "server-auto", "http1", "http2"] }
 anstream.workspace = true
 anstyle.workspace = true
 anyhow.workspace = true

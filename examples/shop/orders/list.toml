@@ -10,3 +10,21 @@ x-request-id = { exists = true }
 
 [assert.json]
 "$.orders" = { type = "array" }
+
+# Served by `snapreq mock examples/shop`.
+[[examples]]
+name = "two orders"
+body = '{"orders": [{"id": 1, "item": "sku-1"}, {"id": 2, "item": "sku-2"}]}'
+
+[examples.headers]
+X-Request-Id = "mock-1"
+
+[[examples]]
+name = "cancelled"
+body = '{"orders": []}'
+
+[examples.headers]
+X-Request-Id = "mock-2"
+
+[examples.match]
+query = { status = "cancelled" }

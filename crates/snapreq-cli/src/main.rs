@@ -10,6 +10,7 @@ mod graphql_cmd;
 mod grpc_cmd;
 mod import_cmd;
 mod json_out;
+mod mock_cmd;
 mod output;
 mod run_cmd;
 mod send;
@@ -84,6 +85,7 @@ async fn main() -> ExitCode {
         Command::Bench(args) => bench_cmd::run(&args).await,
         Command::Introspect(args) => graphql_cmd::run(&args).await,
         Command::Grpc(args) => grpc_cmd::run(&args).await,
+        Command::Mock(args) => mock_cmd::run(&args).await,
         Command::Serve(args) => serve(&args).await,
         Command::Ls(args) => report(collection_cmd::ls(
             args.dir.as_deref(),
