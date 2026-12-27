@@ -1,0 +1,42 @@
+[package]
+name = "snapreq-desktop"
+description = "SnapRequest desktop app: the web UI and an embedded server in a native window"
+version = "0.1.0"
+edition = "2024"
+# Tauri 2 needs a newer Rust than the libraries' MSRV, so the desktop app is its own workspace (ADR-039).
+rust-version = "1.92"
+license = "MIT"
+repository = "https://github.com/aryanfredericks/snaprequest"
+publish = false
+
+# Not a member of the main workspace: building it needs webkit2gtk (Linux) and Tauri's toolchain.
+[workspace]
+
+[[bin]]
+name = "snapreq-desktop"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+snapreq-server = { path = "../crates/snapreq-server" }
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"

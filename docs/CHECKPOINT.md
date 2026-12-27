@@ -3,8 +3,8 @@
 > Read this first when resuming a session. Update it at the end of every session.
 
 ## Current position
-- **Phase:** 10 Advanced protocols and features (Phases 0–9 complete)
-- **Current checkpoint:** P10.7 (optional) Tauri desktop wrapper, not started. P10.1–P10.6 done (P10.5 and P10.6 on 2026-12-27).
+- **Phase:** 10 Advanced protocols and features: complete (Phases 0–10 done)
+- **Current checkpoint:** Waiting for the maintainer's test of the desktop app (P10.7, 2026-12-27) and their revisions before Phase 11 (Release 1.0).
 
 ## Waiting on the maintainer
 | # | Item | Notes |
@@ -26,10 +26,20 @@ Local directory: `/home/cruxi/Projects/snap-request` (renamed from `thunder-http
 - MSRV is 1.89 (ADR-019); `scripts/check.sh` checks it with the local 1.89 toolchain.
 
 ## Next steps
-1. P10.7 is optional and needs webkit2gtk (not installed here): ask the maintainer whether to do it or go to Phase 11.
+1. Apply the maintainer's revisions from testing the desktop app, then Phase 11 (Release 1.0).
    Mock follow-ups: import Postman/OpenAPI examples into `[[examples]]`, reload on change.
 2. Possible follow-ups from docs/SECURITY-REVIEW.md "Accepted risks": key rotation for sealed secrets,
    an admin role (server-wide audit, recovering ownerless workspaces).
+
+## Desktop notes (P10.7)
+- `desktop/` (ADR-039, docs/DESKTOP.md): own Cargo workspace (excluded from the root one), Tauri 2.13, Rust 1.92.
+  `src/main.rs`: `setup` binds `snapreq_server::Server` on 127.0.0.1:0 (auth none, default data dir), window on
+  its URL; `on_navigation`/`on_new_window` send other origins to the browser; `on_download` accepts (wry saves
+  to ~/Downloads); single-instance plugin. `beforeBuildCommand` runs from the repo root (`cd web && …`).
+- webkit2gtk4.1-devel, libappindicator-gtk3-devel, librsvg2-devel, libxdo-devel installed (2026-12-27);
+  `cargo-tauri` 2.13.1 installed. `cargo tauri build` → deb, rpm, AppImage in `desktop/target/release/bundle/`
+  (the AppImage step downloads helpers from GitHub; it timed out once).
+- check.sh checks `desktop/` when webkit2gtk 4.1 is present; nightly CI job `desktop-linux`.
 
 ## Mock notes (P10.6)
 - Maintainer chose (2026-12-27): `[[examples]]` in request files, CLI-only mock (ADR-038).
@@ -769,3 +779,4 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 - **2026-11-06 (32):** P10.4 done: gRPC in a new crate, core, CLI, server and UI. 479 Rust tests, 56 unit tests and 42 Playwright tests pass. Stopped after gRPC at the maintainer's request; P10.5–P10.7 remain.
 - **2026-12-27 (33):** P10.5 done: `snapreq bench` (concurrency, rate, duration, latency correction, HDR percentiles, checks on every response), ADR-037. Dependencies updated for new advisories (rquickjs 0.15). 496 Rust tests, 56 unit tests and 42 Playwright tests pass.
 - **2026-12-27 (34):** P10.6 done: `[[examples]]` in request files, `snapreq mock`, Examples editor in the UI, ADR-038 (maintainer chose the format and CLI-only scope). 504 Rust tests, 59 unit tests and 43 Playwright tests pass. Stopped before the optional P10.7 (Tauri).
+- **2026-12-27 (35):** P10.7 done, which completes Phase 10: Tauri desktop app embedding the server (ADR-039), deb/rpm/AppImage built and smoke-tested (the window loads the UI and its API calls succeed). Waiting for the maintainer's test and revisions before Release 1.0.

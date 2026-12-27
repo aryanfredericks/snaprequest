@@ -29,7 +29,8 @@ cargo build --release
 ./target/release/snapreq serve                      # then open http://127.0.0.1:7878
 ```
 
-Or with Docker: `docker compose up -d` (see [`docs/SERVER.md`](docs/SERVER.md)).
+Or with Docker: `docker compose up -d` (see [`docs/SERVER.md`](docs/SERVER.md)). The desktop app (Tauri) is
+built with `cd desktop && cargo tauri build` (see [`docs/DESKTOP.md`](docs/DESKTOP.md)).
 
 ## Project layout
 
@@ -42,6 +43,7 @@ Or with Docker: `docker compose up -d` (see [`docs/SERVER.md`](docs/SERVER.md)).
 | `crates/snapreq-server` | Self-hosted server: API, storage, auth |
 | `crates/snapreq-cli` | The `snapreq` binary |
 | `web/` | The web UI (Svelte 5 + TypeScript), embedded into the server |
+| `desktop/` | The desktop app (Tauri 2): the web UI and an embedded server in a native window |
 | `docs/` | Plan, progress checkpoints and design decisions |
 
 ## Contributing

@@ -17,3 +17,7 @@
 .vscode/
 *.swp
 .DS_Store
+
+# Desktop app (separate Cargo workspace)
+/desktop/target
+/desktop/gen

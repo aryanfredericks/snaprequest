@@ -530,3 +530,19 @@ response as one.
 once at start. Importers do not fill examples yet (Postman and OpenAPI examples could map to them). The
 self-hosted server does not run mocks.
 
+## ADR-039: The desktop app embeds the server and shows its web UI
+**Status:** Accepted (2026-12-27; the maintainer asked for the Tauri app before 1.0)
+**Context:** PLAN P10.7: an optional Tauri wrapper around the web UI. The UI talks to the server's REST and
+WebSocket API; reimplementing that API over Tauri commands would duplicate the server.
+**Decision:** `desktop/` is a Tauri 2 app in its own Cargo workspace (Tauri needs Rust 1.92 and webkit2gtk;
+the libraries keep MSRV 1.89 and the main workspace builds without webview libraries). In `setup` it binds
+`snapreq_server::Server` on `127.0.0.1:0` with `auth = none`, using the same data directory as
+`snapreq serve`, runs it on Tauri's Tokio runtime and opens a window on its URL; the server stops on exit.
+The webview gets no Tauri IPC (a remote URL has no capabilities). Navigation and new windows outside the
+server's origin open in the system browser (`tauri-plugin-opener`); downloads go to the Downloads directory;
+`tauri-plugin-single-instance` focuses the running window. Release builds embed the web UI (Tauri's
+`beforeBuildCommand` builds it). Bundles: deb, rpm, AppImage on Linux; dmg/app and msi/nsis elsewhere.
+**Consequences:** Like `snapreq serve` on localhost, the loopback port accepts any local process without
+login (ADR-023). The app and a running `snapreq serve` share SQLite and the workspace. No auto-update, code
+signing or system tray yet. The nightly CI job checks the app on Ubuntu only.
+

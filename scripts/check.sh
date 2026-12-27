@@ -26,6 +26,12 @@ if command -v npm >/dev/null; then
 else
   echo "skipping the web UI (needs Node.js 24 and npm)"
 fi
+if pkg-config --exists webkit2gtk-4.1 2>/dev/null; then
+  step "desktop app (desktop/)"
+  (cd desktop && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test)
+else
+  echo "skipping the desktop app (needs webkit2gtk 4.1: see docs/DESKTOP.md)"
+fi
 if command -v cargo-deny >/dev/null; then
   step "cargo-deny"; cargo deny check
 else
